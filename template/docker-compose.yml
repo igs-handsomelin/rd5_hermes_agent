@@ -1,0 +1,36 @@
+# ============================================================================
+# __INSTANCE__ — 一組隔離的 Hermes Agent 實例
+# ============================================================================
+# - image 共用(由 ../../../hermes-agent build,tag = hermes-agent,見 image.lock)
+# - 資料放獨立 named volume __INSTANCE___data,掛到容器 /opt/data (= HERMES_HOME)
+# - 祕密/設定不寫死在這:放同層 .env(gitignored),由 lib/configure.sh 套用
+#
+# 啟動流程(填好 .env 後):
+#   ../../lib/up.sh __INSTANCE__        # up + configure + (gateway) restart
+# 或手動:
+#   docker compose up -d
+#   ../../lib/configure.sh __INSTANCE__
+#   docker compose restart
+# ============================================================================
+
+services:
+  hermes:
+    image: hermes-agent
+    container_name: __INSTANCE__
+    restart: unless-stopped
+    network_mode: host          # Telegram long-poll 不吃對外埠;多組可並存
+
+    volumes:
+      - __INSTANCE___data:/opt/data
+
+    environment:
+      - HERMES_UID=${HERMES_UID:-10000}
+      - HERMES_GID=${HERMES_GID:-10000}
+
+    # 待命模式(方便先 configure);要變長駐 bot 改成 ["gateway", "run"]。
+    # lib/up.sh 會在 configure 後自動切到 gateway run。
+    command: ["sleep", "infinity"]
+
+volumes:
+  __INSTANCE___data:
+    name: __INSTANCE___data

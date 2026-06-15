@@ -1,0 +1,44 @@
+# ============================================================================
+# arkslot_sage — 一組「隔離的」Hermes Agent 實例
+# ============================================================================
+# 設計:
+#   - image 是「共用」的(從 ../hermes-agent build 一次,tag = hermes-agent)。
+#     這個檔案【不負責 build】,只定義「這一組」的容器 + 它自己的私有資料。
+#   - 資料放在【獨立的 named volume】arkslot_sage_data,掛到容器內 /opt/data
+#     (= Hermes 的 HERMES_HOME)。跟主機的家目錄、跟其他組,完全隔離。
+#   - 要再開一組:複製這個資料夾、把 arkslot_sage 換成新名字即可。
+#
+# 常用指令(在這個資料夾內):
+#   docker compose up -d                         # 啟動這組(背景)
+#   docker compose exec hermes hermes setup      # 進去設定大腦/provider(互動)
+#   docker compose exec -it hermes hermes        # 進去跟 Hermes 對話(互動)
+#   docker compose logs -f                       # 看 log
+#   docker compose down                          # 停掉(資料保留在 volume)
+#   docker compose down -v                       # 連資料一起清掉(不可逆)
+# ============================================================================
+
+services:
+  hermes:
+    image: hermes-agent              # 共用 image(由 ../hermes-agent 另外 build)
+    container_name: arkslot_sage
+    restart: unless-stopped
+
+    # host 網路:最簡單,且若大腦走「本機 Ollama」可直接連 localhost。
+    # 註:之後若同時跑很多組、且有「對外監聽埠」的需求,要改成 bridge + 各自 ports
+    #     映射以免撞埠(Telegram/Discord 多為對外輪詢,通常不吃監聽埠)。
+    network_mode: host
+
+    volumes:
+      - arkslot_sage_data:/opt/data  # ← 私有、隔離。不是主機的 ~/.hermes
+
+    environment:
+      - HERMES_UID=${HERMES_UID:-10000}
+      - HERMES_GID=${HERMES_GID:-10000}
+
+    # 已切換為長駐訊息 bot(Telegram @GL_slot_sage_bot)。
+    # 若要回到待命除錯模式,改回 command: ["sleep", "infinity"] 即可。
+    command: ["gateway", "run"]
+
+volumes:
+  arkslot_sage_data:                 # 這一組專屬的隔離資料卷
+    name: arkslot_sage_data

@@ -1,0 +1,14 @@
+# ── Secrets: NEVER commit ──────────────────────────────────────────────
+# Each instance's real .env holds bot tokens + API keys + user/group IDs.
+instances/*/.env
+**/.env
+!**/.env.example
+
+# Backups / scratch
+*.bak
+*.bak-*
+**/config.yaml.bak*
+
+# Editor/local tool state
+.DS_Store
+**/.claude/settings.local.json

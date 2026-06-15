@@ -1,0 +1,12 @@
+# Pinned build provenance for the shared `hermes-agent` Docker image.
+# Rebuild deterministically from the upstream repo at this commit.
+
+upstream_repo:   git@github.com:NousResearch/hermes-agent.git
+upstream_commit: b0d234f068952e7bc198759ae3ca2cda99bae491
+image:           hermes-agent:latest
+
+# Rebuild:
+#   cd ../hermes-agent && git checkout b0d234f068952e7bc198759ae3ca2cda99bae491
+#   docker compose -f docker-compose.yml build      # produces hermes-agent:latest
+#
+# When you bump the upstream commit, rebuild the image and update this file.
